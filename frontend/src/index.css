@@ -1,0 +1,71 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    @apply font-sans antialiased bg-slate-50 text-slate-800;
+  }
+}
+
+@layer components {
+  .form-label {
+    @apply block text-sm font-medium text-slate-600 mb-1.5;
+  }
+  .form-input {
+    @apply w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white
+           text-slate-800 text-sm
+           focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent
+           transition-all duration-200 placeholder-slate-400
+           shadow-sm hover:border-slate-300;
+  }
+  .form-select {
+    @apply form-input appearance-none cursor-pointer pr-10;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+  }
+  .btn-primary {
+    @apply flex items-center gap-2 px-6 py-2.5 rounded-xl bg-brand-600 text-white
+           font-semibold text-sm shadow-md shadow-brand-200
+           hover:bg-brand-700 active:scale-95
+           transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-secondary {
+    @apply flex items-center gap-2 px-6 py-2.5 rounded-xl border border-slate-200
+           text-slate-600 font-semibold text-sm bg-white
+           hover:bg-slate-50 hover:border-slate-300 active:scale-95
+           transition-all duration-200;
+  }
+  .card {
+    @apply bg-white rounded-2xl shadow-sm border border-slate-100 p-6;
+  }
+  .input-icon-wrapper {
+    @apply relative;
+  }
+  .input-icon {
+    @apply absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none;
+  }
+  .input-with-icon {
+    @apply pl-10;
+  }
+}
+
+/* Progress bar fill animation */
+.progress-bar-fill {
+  transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Gauge gradient */
+.gauge-high {
+  background: linear-gradient(90deg, #f97316, #ef4444);
+}
+.gauge-medium {
+  background: linear-gradient(90deg, #f59e0b, #f97316);
+}
+.gauge-low {
+  background: linear-gradient(90deg, #22c55e, #10b981);
+}
