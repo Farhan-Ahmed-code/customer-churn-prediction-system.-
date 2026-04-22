@@ -3,6 +3,12 @@ import { useContext } from 'react';
 import { AuthContext } from './contexts/AuthContext';
 import Login from './pages/login';
 import Dashboard from './pages/Dashboard';
+import History from './pages/History';
+import Settings from './pages/Settings';
+import CustomerDetail from './pages/CustomerDetail';
+import Workflows from './pages/Workflows';
+import Layout from './components/Layout';
+import Upload from './pages/Upload';
 
 // This is a special guard that kicks out anyone who isn't logged in
 function ProtectedRoute({ children }) {
@@ -23,15 +29,23 @@ export default function App() {
         {/* The Public Login Page */}
         <Route path="/login" element={<Login />} />
 
-        {/* The Protected Dashboard (Your 3-step form) */}
+        {/* The Protected Dashboard Layout Wrapper */}
         <Route
           path="/"
           element={
             <ProtectedRoute>
-              <Dashboard />
+              <Layout />
             </ProtectedRoute>
           }
-        />
+        >
+          {/* Outlet routes rendered inside the Layout */}
+          <Route index element={<Dashboard />} />
+          <Route path="upload" element={<Upload />} />
+          <Route path="history" element={<History />} />
+          <Route path="workflows" element={<Workflows />} />
+          <Route path="customer/:id" element={<CustomerDetail />} />
+          <Route path="settings" element={<Settings />} />
+        </Route>
 
         {/* Catch any weird URLs and send them home */}
         <Route path="*" element={<Navigate to="/" replace />} />
