@@ -1,162 +1,127 @@
 // ─────────────────────────────────────────────────────────────────────────────
-//  Churn Prediction — Node.js / Express BFF
-//  Port 5000  |  Proxies to FastAPI :8000  |  Stores history in MongoDB Atlas
+//  Churn Prediction — Node.js / Express BFF (Professional Version)
 // ─────────────────────────────────────────────────────────────────────────────
+const express = require('express');
+const cors = require('cors');
+const axios = require('axios');
+const mongoose = require('mongoose');
+const dotenv = require('dotenv');
 
-require('dotenv').config()
+// Load environment variables
+dotenv.config();
 
-const express  = require('express')
-const cors     = require('cors')
-const axios    = require('axios')
-const mongoose = require('mongoose')
-
-const app = express()
+const app = express();
 
 // ── Middleware ────────────────────────────────────────────────────────────────
-app.use(cors({ origin: process.env.FRONTEND_URL || 'http://localhost:3000' }))
-app.use(express.json())
+// This allows your React app to talk to the backend
+app.use(cors());
+app.use(express.json());
 
 // ── MongoDB Atlas Connection ──────────────────────────────────────────────────
 mongoose
   .connect(process.env.MONGO_URI)
-  .then(() => console.log('✅  Connected to Atlas'))
+  .then(() => console.log('✅ Connected to MongoDB Atlas'))
   .catch((err) => {
-    console.error('❌  Atlas connection failed:', err.message)
-    process.exit(1)
-  })
+    console.error('❌ Atlas connection failed:', err.message);
+    process.exit(1);
+  });
 
-// ── Mongoose Schema ───────────────────────────────────────────────────────────
+// ── Auth Routes (CRITICAL FOR LOGIN) ──────────────────────────────────────────
+// Make sure you have a folder called 'routes' with 'auth.js' inside it!
+const authRoutes = require('./routes/auth');
+app.use('/api/auth', authRoutes);
+
+// ── Mongoose Schema (For Predictions) ─────────────────────────────────────────
 const predictionSchema = new mongoose.Schema(
   {
-    // The 19 features sent from the React form
     customerData: {
-      gender:           String,
-      SeniorCitizen:    Number,
-      Partner:          String,
-      Dependents:       String,
-      tenure:           Number,
-      PhoneService:     String,
-      MultipleLines:    String,
-      InternetService:  String,
-      OnlineSecurity:   String,
-      OnlineBackup:     String,
+      gender: String,
+      SeniorCitizen: Number,
+      Partner: String,
+      Dependents: String,
+      tenure: Number,
+      PhoneService: String,
+      MultipleLines: String,
+      InternetService: String,
+      OnlineSecurity: String,
+      OnlineBackup: String,
       DeviceProtection: String,
-      TechSupport:      String,
-      StreamingTV:      String,
-      StreamingMovies:  String,
-      Contract:         String,
+      TechSupport: String,
+      StreamingTV: String,
+      StreamingMovies: String,
+      Contract: String,
       PaperlessBilling: String,
-      PaymentMethod:    String,
-      MonthlyCharges:   Number,
-      TotalCharges:     Number,
+      PaymentMethod: String,
+      MonthlyCharges: Number,
+      TotalCharges: Number,
     },
-    // Results from FastAPI
-    prediction:  { type: String, required: true },   // "Churn" | "No Churn"
-    probability: { type: String, required: true },   // "73.45%"
+    prediction: { type: String, required: true },
+    probability: { type: String, required: true },
     detail: {
-      churn_probability:    Number,
+      churn_probability: Number,
       no_churn_probability: Number,
-      raw_prediction:       Number,
+      raw_prediction: Number,
     },
   },
-  { timestamps: true }   // adds createdAt + updatedAt automatically
-)
+  { timestamps: true }
+);
 
-const Prediction = mongoose.model('Prediction', predictionSchema)
+const Prediction = mongoose.model('Prediction', predictionSchema);
 
 // ── POST /api/predict ─────────────────────────────────────────────────────────
-// 1. Receive customer data from React
-// 2. Forward to FastAPI ML service
-// 3. Save result + input to MongoDB Atlas
-// 4. Return prediction to React
 app.post('/api/predict', async (req, res) => {
-  const customerData = req.body
+  const customerData = req.body;
 
   if (!customerData || Object.keys(customerData).length === 0) {
-    return res.status(400).json({ error: 'Request body is empty.' })
+    return res.status(400).json({ error: 'Request body is empty.' });
   }
 
-  // — Forward to FastAPI —
-  let mlData
   try {
+    // Forward to FastAPI
     const mlResponse = await axios.post(
       `${process.env.ML_SERVICE_URL || 'http://localhost:8000'}/predict`,
       customerData,
-      { timeout: 10_000 }
-    )
-    mlData = mlResponse.data
-  } catch (err) {
-    // FastAPI is offline
-    if (err.code === 'ECONNREFUSED' || err.code === 'ETIMEDOUT') {
-      return res.status(503).json({
-        error: 'ML service offline',
-        detail: 'FastAPI is not running on port 8000. Start it with: uvicorn main:app --port 8000',
-      })
-    }
-    // FastAPI returned a 4xx / 5xx
-    if (err.response) {
-      return res.status(err.response.status).json({
-        error: 'ML service error',
-        detail: err.response.data,
-      })
-    }
-    return res.status(500).json({ error: 'Failed to call ML service', detail: err.message })
-  }
+      { timeout: 10000 }
+    );
+    const mlData = mlResponse.data;
 
-  // — Save to MongoDB Atlas —
-  try {
+    // Save to MongoDB
     await Prediction.create({
       customerData,
-      prediction:  mlData.Prediction,
+      prediction: mlData.Prediction,
       probability: mlData.Probability,
-      detail:      mlData.detail,
-    })
-    console.log(`📝  Saved prediction: ${mlData.Prediction} (${mlData.Probability})`)
-  } catch (dbErr) {
-    // Don't fail the response if DB write fails — just log it
-    console.warn('⚠️  DB save failed:', dbErr.message)
-  }
+      detail: mlData.detail,
+    });
 
-  return res.status(200).json(mlData)
-})
+    return res.status(200).json(mlData);
+  } catch (err) {
+    console.error('Prediction Error:', err.message);
+    return res.status(500).json({ error: 'Prediction failed', detail: err.message });
+  }
+});
 
 // ── GET /api/history ──────────────────────────────────────────────────────────
-// Returns the latest 10 predictions from MongoDB Atlas
 app.get('/api/history', async (req, res) => {
   try {
-    const limit   = Math.min(parseInt(req.query.limit) || 10, 100)
-    const records = await Prediction
-      .find()
-      .sort({ createdAt: -1 })
-      .limit(limit)
-      .lean()
-
-    return res.status(200).json({ count: records.length, history: records })
+    const records = await Prediction.find().sort({ createdAt: -1 }).limit(10);
+    return res.status(200).json({ count: records.length, history: records });
   } catch (err) {
-    return res.status(500).json({ error: 'Failed to fetch history', detail: err.message })
+    return res.status(500).json({ error: 'Failed to fetch history' });
   }
-})
+});
 
-// ── GET / (health check) ──────────────────────────────────────────────────────
+// ── GET / (Health Check) ──────────────────────────────────────────────────────
 app.get('/', (req, res) => {
-  res.json({
-    status:    'ok',
-    message:   '🚀 Churn BFF is running',
-    endpoints: {
-      predict: 'POST /api/predict',
-      history: 'GET  /api/history',
-    },
-  })
-})
+  res.json({ status: 'ok', message: '🚀 ChurnSense BFF is running' });
+});
 
 // ── Start Server ──────────────────────────────────────────────────────────────
-const PORT = process.env.PORT || 5000
+const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log(`
   ┌────────────────────────────────────────────┐
-  │   Churn BFF running → http://localhost:${PORT}  │
-  │   MongoDB Atlas     → Connected            │
-  │   ML Service        → :8000                │
+  │   ChurnSense BFF running → http://localhost:${PORT} │
+  │   MongoDB Atlas         → Connected         │
   └────────────────────────────────────────────┘
-  `)
-})
+  `);
+});
