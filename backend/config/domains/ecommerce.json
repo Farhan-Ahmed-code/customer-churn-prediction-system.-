@@ -1,0 +1,11 @@
+{
+  "displayName": "E-Commerce",
+  "criticalFeatures": [
+    "Purchase Frequency",
+    "Average Order Value",
+    "Cart Abandonment Rate",
+    "Days Since Last Purchase",
+    "Return Rate"
+  ],
+  "defaultThreshold": 0.70
+}

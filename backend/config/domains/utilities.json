@@ -1,0 +1,11 @@
+{
+  "displayName": "Utilities & Energy",
+  "criticalFeatures": [
+    "Late Payment History",
+    "Usage Fluctuations",
+    "Smart Meter Adoption",
+    "Customer Complaints",
+    "Auto-Pay Enrollment"
+  ],
+  "defaultThreshold": 0.70
+}

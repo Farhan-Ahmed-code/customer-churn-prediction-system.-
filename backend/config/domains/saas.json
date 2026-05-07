@@ -1,0 +1,11 @@
+{
+  "displayName": "SaaS Platform",
+  "criticalFeatures": [
+    "Monthly Active Users",
+    "Feature Adoption Rate",
+    "Time to Onboard",
+    "Support Tickets Raised",
+    "Billing Frequency"
+  ],
+  "defaultThreshold": 0.70
+}

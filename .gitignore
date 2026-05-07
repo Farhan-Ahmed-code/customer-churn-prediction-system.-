@@ -1,0 +1,12 @@
+# Node
+node_modules/
+.env
+
+# Python
+__pycache__/
+venv/
+env/
+.venv/
+*.pkl
+# Large Data Files (GitHub has file size limits)
+*.csv
