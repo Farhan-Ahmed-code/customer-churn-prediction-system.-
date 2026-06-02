@@ -1,0 +1,11 @@
+{
+  "displayName": "Neo-Banking",
+  "criticalFeatures": [
+    "Transaction Volume",
+    "App Login Frequency",
+    "Direct Deposit Status",
+    "Customer Support Calls",
+    "Overdraft Incidents"
+  ],
+  "defaultThreshold": 0.70
+}

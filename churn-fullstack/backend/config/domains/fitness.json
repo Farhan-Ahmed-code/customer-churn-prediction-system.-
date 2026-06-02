@@ -1,0 +1,11 @@
+{
+  "displayName": "Fitness Services",
+  "criticalFeatures": [
+    "Check-in Frequency",
+    "Membership Type",
+    "Group Class Attendance",
+    "App Workout Tracking",
+    "Distance from Home"
+  ],
+  "defaultThreshold": 0.70
+}

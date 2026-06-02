@@ -1,0 +1,11 @@
+{
+  "displayName": "Subscription Media",
+  "criticalFeatures": [
+    "Content Hours Watched",
+    "Session Frequency",
+    "Profile Creation Count",
+    "Login Device Variety",
+    "Downloads for Offline Viewing"
+  ],
+  "defaultThreshold": 0.70
+}
