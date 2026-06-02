@@ -8,7 +8,7 @@ const connectDB = async () => {
   }
   
   try {
-    const mongoURI = process.env.MONGO_URI || "mongodb+srv://FARHAN:MdFARHAN@cluster0.tvtddai.mongodb.net/churnDB?appName=Cluster0";
+    const mongoURI = process.env.MONGO_URI || "mongodb+srv://FARHAN:MDFARHAN@cluster0.tvtddai.mongodb.net/churnDB?appName=Cluster0";
     const conn = await mongoose.connect(mongoURI);
     console.log(`✅ MongoDB connected: ${conn.connection.host}`);
     return conn;

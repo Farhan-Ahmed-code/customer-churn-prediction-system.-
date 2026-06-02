@@ -4,7 +4,7 @@ require('dotenv').config();
 const User = require('./models/User');
 
 // Connect to your MongoDB
-const mongoURI = process.env.MONGO_URI || "mongodb+srv://FARHAN:MdFARHAN@cluster0.tvtddai.mongodb.net/churnDB?appName=Cluster0";
+const mongoURI = process.env.MONGO_URI || "mongodb+srv://FARHAN:MDFARHAN@cluster0.tvtddai.mongodb.net/churnDB?appName=Cluster0";
 mongoose.connect(mongoURI)
     .then(() => console.log("Connected to MongoDB"))
     .catch(err => console.error("Could not connect", err));

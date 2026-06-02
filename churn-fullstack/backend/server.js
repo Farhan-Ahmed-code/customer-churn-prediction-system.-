@@ -21,7 +21,7 @@ app.use(express.json());
 
 // ── MongoDB Atlas Connection ──────────────────────────────────────────────────
 // Force the hardcoded string directly to ensure Render never sees "undefined"
-const fallbackURI = "mongodb+srv://FARHAN:MdFARHAN@cluster0.tvtddai.mongodb.net/churnDB?appName=Cluster0";
+const fallbackURI = "mongodb+srv://FARHAN:MDFARHAN@cluster0.tvtddai.mongodb.net/churnDB?appName=Cluster0";
 const finalURI = process.env.MONGO_URI || process.env.MONGODB_URI || fallbackURI;
 
 mongoose
