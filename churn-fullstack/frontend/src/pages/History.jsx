@@ -10,7 +10,7 @@ export default function History() {
     useEffect(() => {
         const fetchHistory = async () => {
             try {
-                const response = await axios.get('http://localhost:5000/api/history');
+                const response = await axios.get('https://customer-churn-prediction-system-wc78.onrender.com/api/history');
                 // The BFF returns { count, history: [...] }
                 setHistory(response.data.history || []);
             } catch (err) {

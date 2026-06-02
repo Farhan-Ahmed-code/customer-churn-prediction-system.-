@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 export const apiClient = axios.create({
-    baseURL: 'http://localhost:5000/api',
+    baseURL: 'https://customer-churn-prediction-system-wc78.onrender.com/api',
 });
 
 apiClient.interceptors.request.use(config => {

@@ -14,7 +14,7 @@ export default function Workflows() {
     useEffect(() => {
         const fetchRules = async () => {
             try {
-                const response = await axios.get('http://localhost:5000/api/workflows');
+                const response = await axios.get('https://customer-churn-prediction-system-wc78.onrender.com/api/workflows');
                 const workflows = response.data.workflows.map(wf => ({
                     id: wf._id,
                     name: wf.name,
@@ -52,7 +52,7 @@ export default function Workflows() {
                 isActive: true
             };
 
-            const response = await axios.post('http://localhost:5000/api/workflows', payload);
+            const response = await axios.post('https://customer-churn-prediction-system-wc78.onrender.com/api/workflows', payload);
             
             // Push into local state to emulate realtime reload
             const newWf = response.data;

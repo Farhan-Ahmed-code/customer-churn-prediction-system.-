@@ -239,7 +239,7 @@ export default function Upload() {
 
         try {
             // Still making the request but we already parsed the CSV client-side for immediate insights!
-            const { data } = await axios.post('http://localhost:5000/api/ingestion/upload', formData, {
+            const { data } = await axios.post('https://customer-churn-prediction-system-wc78.onrender.com/api/ingestion/upload', formData, {
                 headers: { 'Content-Type': 'multipart/form-data' },
                 onUploadProgress: (progressEvent) => {
                     const percentCompleted = Math.round((progressEvent.loaded * 100) / progressEvent.total);
