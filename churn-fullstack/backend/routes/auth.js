@@ -22,9 +22,10 @@ router.post('/login', async (req, res) => {
         }
 
         // 3. Create JWT Token
+        const jwtSecret = process.env.JWT_SECRET || 'churnsense_super_secret_key_2026';
         const token = jwt.sign(
             { id: user._id, domain: user.domain },
-            process.env.JWT_SECRET,
+            jwtSecret,
             { expiresIn: '1d' }
         );
 
