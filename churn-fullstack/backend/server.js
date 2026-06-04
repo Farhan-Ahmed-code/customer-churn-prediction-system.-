@@ -169,6 +169,7 @@ app.get('/', (req, res) => {
 // ── Start Server ──────────────────────────────────────────────────────────────
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
+  // Trigger nodemon reload for .env changes
   console.log(`
   ┌────────────────────────────────────────────┐
   │   ChurnSense BFF running → http://localhost:${PORT} │

@@ -15,7 +15,12 @@ export default function Login() {
         setIsLoading(true);
 
         try {
-            const res = await fetch('https://customer-churn-prediction-system-wc78.onrender.com/api/auth/login', {
+            const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+            const baseUrl = isLocal 
+                ? 'http://localhost:5000/api' 
+                : 'https://customer-churn-prediction-system-wc78.onrender.com/api';
+
+            const res = await fetch(`${baseUrl}/auth/login`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email, password })

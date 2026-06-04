@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import axios from 'axios';
+import { apiClient } from '../services/api';
 import { History as HistoryIcon, AlertCircle } from 'lucide-react';
 
 export default function History() {
@@ -10,7 +10,7 @@ export default function History() {
     useEffect(() => {
         const fetchHistory = async () => {
             try {
-                const response = await axios.get('https://customer-churn-prediction-system-wc78.onrender.com/api/history');
+                const response = await apiClient.get('/history');
                 // The BFF returns { count, history: [...] }
                 setHistory(response.data.history || []);
             } catch (err) {

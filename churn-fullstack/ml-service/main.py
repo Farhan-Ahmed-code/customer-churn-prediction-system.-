@@ -33,10 +33,10 @@ LOADED_SCHEMAS: Dict[str, List[str]] = {}
 
 def preload_models():
     """Iterate through the models directory and load all available industry models."""
-    print("🔍 Searching for domain models in:", MODELS_DIR)
+    print("[SEARCH] Searching for domain models in:", MODELS_DIR)
     
     if not os.path.exists(MODELS_DIR):
-        print("⚠️ MODELS_DIR not found. Creating it...")
+        print("[WARNING] MODELS_DIR not found. Creating it...")
         os.makedirs(MODELS_DIR, exist_ok=True)
         return
 
@@ -59,18 +59,18 @@ def preload_models():
         if os.path.exists(model_path):
             try:
                 LOADED_MODELS[domain_id] = joblib.load(model_path)
-                print(f"✅ Loaded Model: {domain_id} (from {model_name})")
+                print(f"[OK] Loaded Model: {domain_id} (from {model_name})")
             except Exception as e:
-                print(f"❌ Failed to load model for {domain_id}: {e}")
+                print(f"[ERROR] Failed to load model for {domain_id}: {e}")
         
         # Load Schema (Column alignment)
         if os.path.exists(schema_path):
             try:
                 with open(schema_path, 'r') as f:
                     LOADED_SCHEMAS[domain_id] = json.load(f)
-                    print(f"✅ Loaded Schema: {domain_id}")
+                    print(f"[OK] Loaded Schema: {domain_id}")
             except Exception as e:
-                print(f"❌ Failed to load schema for {domain_id}: {e}")
+                print(f"[ERROR] Failed to load schema for {domain_id}: {e}")
 
 # Run preloading on startup
 preload_models()
@@ -149,7 +149,7 @@ def predict(domain: str, payload: dict):
             }
         }
     except Exception as e:
-        print(f"❌ Prediction Error ({domain}): {e}")
+        print(f"[ERROR] Prediction Error ({domain}): {e}")
         return {
             "prediction": "Low",
             "probability": "0.0%",
@@ -182,7 +182,7 @@ def predict_batch(domain: str, payload: List[dict]):
             })
         except Exception as e:
             # Fallback for individual failing records in a batch
-            print(f"⚠️ Batch Item Error: {e}")
+            print(f"[WARNING] Batch Item Error: {e}")
             results.append({
                 "id": record.get("id") or "unknown",
                 "prediction": "Low",

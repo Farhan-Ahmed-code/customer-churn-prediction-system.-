@@ -1,7 +1,12 @@
 import axios from 'axios';
 
+const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+const API_BASE_URL = isLocal 
+    ? 'http://localhost:5000/api' 
+    : 'https://customer-churn-prediction-system-wc78.onrender.com/api';
+
 export const apiClient = axios.create({
-    baseURL: 'https://customer-churn-prediction-system-wc78.onrender.com/api',
+    baseURL: API_BASE_URL,
 });
 
 apiClient.interceptors.request.use(config => {

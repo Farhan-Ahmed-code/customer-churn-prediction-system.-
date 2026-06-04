@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react';
 import { UploadCloud, FileText, CheckCircle, X, ArrowRight, Loader2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import { apiClient } from '../services/api';
 import BatchResultsDashboard from '../components/BatchResultsDashboard';
 
 export default function Upload() {
@@ -239,7 +239,7 @@ export default function Upload() {
 
         try {
             // Still making the request but we already parsed the CSV client-side for immediate insights!
-            const { data } = await axios.post('https://customer-churn-prediction-system-wc78.onrender.com/api/ingestion/upload', formData, {
+            const { data } = await apiClient.post('/ingestion/upload', formData, {
                 headers: { 'Content-Type': 'multipart/form-data' },
                 onUploadProgress: (progressEvent) => {
                     const percentCompleted = Math.round((progressEvent.loaded * 100) / progressEvent.total);

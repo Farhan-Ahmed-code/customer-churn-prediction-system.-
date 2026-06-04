@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import axios from 'axios';
+import { apiClient } from '../services/api';
 import { Settings, Plus, Filter, Zap, CheckCircle, X, Network, Power, Loader2 } from 'lucide-react';
 
 export default function Workflows() {
@@ -14,7 +14,7 @@ export default function Workflows() {
     useEffect(() => {
         const fetchRules = async () => {
             try {
-                const response = await axios.get('https://customer-churn-prediction-system-wc78.onrender.com/api/workflows');
+                const response = await apiClient.get('/workflows');
                 const workflows = response.data.workflows.map(wf => ({
                     id: wf._id,
                     name: wf.name,
@@ -52,7 +52,7 @@ export default function Workflows() {
                 isActive: true
             };
 
-            const response = await axios.post('https://customer-churn-prediction-system-wc78.onrender.com/api/workflows', payload);
+            const response = await apiClient.post('/workflows', payload);
             
             // Push into local state to emulate realtime reload
             const newWf = response.data;
