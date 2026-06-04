@@ -1,16 +1,10 @@
-// ─────────────────────────────────────────────────────────────────────────────
-//  Churn Prediction — Node.js / Express BFF (Professional Version)
-// ─────────────────────────────────────────────────────────────────────────────
+require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const axios = require('axios');
 const mongoose = require('mongoose');
-const dotenv = require('dotenv');
 const fs = require('fs');
 const path = require('path');
-
-// Load environment variables
-dotenv.config();
 
 const app = express();
 
