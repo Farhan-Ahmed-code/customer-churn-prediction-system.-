@@ -7,7 +7,7 @@
 venv/
 env/
 .venv/
-*.pkl
 
 # Large Data Files (GitHub has file size limits)
 *.csv
+churn-fullstack/ml-service/models/fintech_model.pkl
