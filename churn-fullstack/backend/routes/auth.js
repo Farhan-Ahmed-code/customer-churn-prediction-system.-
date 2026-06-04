@@ -43,11 +43,12 @@ router.post('/login', async (req, res) => {
 
 // POST /api/auth/register
 router.post('/register', async (req, res) => {
-    const { email, password, domain, companyName } = req.body;
+    const { email, password, companyName } = req.body;
+    const domain = req.body.domain || 'telecom'; // Fallback default to prevent schema crash
 
     // 1. Basic validation
-    if (!email || !password || !domain || !companyName) {
-        return res.status(400).json({ message: 'All fields (email, password, domain, companyName) are required' });
+    if (!email || !password || !companyName) {
+        return res.status(400).json({ message: 'All fields (email, password, companyName) are required' });
     }
 
     // Validate domain
@@ -78,7 +79,8 @@ router.post('/register', async (req, res) => {
         await newUser.save();
 
         // 5. Success response
-        res.status(201).json({
+        return res.status(201).json({
+            success: true,
             message: 'User registered successfully',
             user: {
                 id: newUser._id,
@@ -88,9 +90,9 @@ router.post('/register', async (req, res) => {
             }
         });
 
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ message: 'Server error during registration' });
+    } catch (error) {
+        console.error("Register Error:", error);
+        return res.status(500).json({ success: false, error: error.message });
     }
 });
 
