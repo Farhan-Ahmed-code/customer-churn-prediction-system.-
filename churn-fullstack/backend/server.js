@@ -108,8 +108,12 @@ app.post('/api/predict', async (req, res) => {
   try {
     // Forward to FastAPI dynamically across the domain
     const mlServiceBase = (process.env.ML_SERVICE_URL || 'http://localhost:8080').replace(/\/+$/, '');
+    const targetUrl = `${mlServiceBase}/predict/${domain}`;
+    
+    console.log('Sending ML request to:', targetUrl);
+
     const mlResponse = await axios.post(
-      `${mlServiceBase}/predict/${domain}`,
+      targetUrl,
       customerData,
       { timeout: 10000 }
     );
@@ -133,8 +137,11 @@ app.post('/api/predict', async (req, res) => {
       tenantConfig 
     });
   } catch (err) {
-    console.error('Prediction Error:', err.message);
-    return res.status(500).json({ error: 'Prediction failed', detail: err.message });
+    console.error('Prediction Error:', err);
+    return res.status(500).json({ 
+      error: 'Prediction failed', 
+      detail: err.response?.data || err.message || "Unknown error" 
+    });
   }
 });
 
