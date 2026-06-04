@@ -41,4 +41,57 @@ router.post('/login', async (req, res) => {
     }
 });
 
+// POST /api/auth/register
+router.post('/register', async (req, res) => {
+    const { email, password, domain, companyName } = req.body;
+
+    // 1. Basic validation
+    if (!email || !password || !domain || !companyName) {
+        return res.status(400).json({ message: 'All fields (email, password, domain, companyName) are required' });
+    }
+
+    // Validate domain
+    const validDomains = ['telecom', 'ecommerce', 'saas'];
+    if (!validDomains.includes(domain)) {
+        return res.status(400).json({ message: 'Invalid domain. Must be telecom, ecommerce, or saas' });
+    }
+
+    try {
+        // 2. Check if user already exists
+        const existingUser = await User.findOne({ email });
+        if (existingUser) {
+            return res.status(400).json({ message: 'User with this email already exists' });
+        }
+
+        // 3. Hash password
+        const salt = await bcrypt.genSalt(10);
+        const hashedPassword = await bcrypt.hash(password, salt);
+
+        // 4. Create new user
+        const newUser = new User({
+            email,
+            password: hashedPassword,
+            domain,
+            companyName
+        });
+
+        await newUser.save();
+
+        // 5. Success response
+        res.status(201).json({
+            message: 'User registered successfully',
+            user: {
+                id: newUser._id,
+                email: newUser.email,
+                domain: newUser.domain,
+                companyName: newUser.companyName
+            }
+        });
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ message: 'Server error during registration' });
+    }
+});
+
 module.exports = router;

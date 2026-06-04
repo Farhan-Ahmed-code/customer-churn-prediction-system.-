@@ -1,5 +1,5 @@
 import { useState, useContext } from 'react';
-import { useNavigate } from 'react-router-dom'; // 1. Imported the navigation hook
+import { useNavigate, Link } from 'react-router-dom'; // 1. Imported the navigation hook
 import { AuthContext } from '../contexts/AuthContext';
 
 export default function Login() {
@@ -138,6 +138,15 @@ export default function Login() {
                             ) : 'Sign in'}
                         </button>
                     </form>
+
+                    <div className="mt-4 text-center">
+                        <p className="text-sm text-slate-600">
+                            Don't have an account?{' '}
+                            <Link to="/register" className="font-semibold text-blue-600 hover:text-blue-500 transition-colors">
+                                Sign up
+                            </Link>
+                        </p>
+                    </div>
 
                     {/* Enterprise SSO Divider */}
                     <div className="mt-8 relative">
