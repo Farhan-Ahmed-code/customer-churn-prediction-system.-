@@ -108,21 +108,29 @@ app.post('/api/predict', async (req, res) => {
   try {
     // Forward to FastAPI dynamically across the domain
     const mlResponse = await axios.post(
-      `${process.env.ML_SERVICE_URL || 'http://localhost:8000'}/predict/${domain}`,
+      `${process.env.ML_SERVICE_URL || 'http://localhost:8080'}/predict/${domain}`,
       customerData,
       { timeout: 10000 }
     );
     const mlData = mlResponse.data;
 
     // Save to MongoDB securely
+    const finalPrediction = mlData.prediction || mlData.Prediction;
+    const finalProbability = mlData.probability || mlData.Probability;
+
     await Prediction.create({
       customerData,
-      prediction: mlData.Prediction,
-      probability: mlData.Probability,
+      prediction: finalPrediction,
+      probability: finalProbability,
       detail: mlData.detail,
     });
 
-    return res.status(200).json({ ...mlData, tenantConfig });
+    return res.status(200).json({ 
+      ...mlData, 
+      prediction: finalPrediction, 
+      probability: finalProbability, 
+      tenantConfig 
+    });
   } catch (err) {
     console.error('Prediction Error:', err.message);
     return res.status(500).json({ error: 'Prediction failed', detail: err.message });
@@ -140,7 +148,7 @@ app.post('/api/explain', async (req, res) => {
 
   try {
     const mlResponse = await axios.post(
-      `${process.env.ML_SERVICE_URL || 'http://localhost:8000'}/explain/${domain}`,
+      `${process.env.ML_SERVICE_URL || 'http://localhost:8080'}/explain/${domain}`,
       customerData,
       { timeout: 30000 }
     );

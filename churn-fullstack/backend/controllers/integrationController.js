@@ -44,7 +44,7 @@ const processIntegrationBatch = async (source, domain, externalData = null) => {
     const Prediction = mongoose.model('Prediction');
 
     // 2. Optimized Batch HTTP request to FastAPI ML Service
-    const mlUrl = `${process.env.ML_SERVICE_URL || 'http://localhost:8000'}/predict/batch/${domain}`;
+    const mlUrl = `${process.env.ML_SERVICE_URL || 'http://localhost:8080'}/predict/batch/${domain}`;
     
     try {
         console.log(`[ML Batch] Sending ${rawData.length} records to ${mlUrl}...`);
