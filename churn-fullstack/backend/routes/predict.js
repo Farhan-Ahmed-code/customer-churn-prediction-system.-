@@ -3,7 +3,8 @@ const fs                 = require('fs')
 const path               = require('path')
 const PredictionHistory  = require('../models/PredictionHistory')
 
-const ML_URL = process.env.ML_SERVICE_URL || 'http://localhost:8080'
+const rawMlUrl = process.env.ML_SERVICE_URL || 'http://localhost:8080'
+const ML_URL = rawMlUrl.replace(/\/+$/, '')
 
 // ── POST /api/predict ─────────────────────────────────────────────────────
 const predict = async (req, res) => {

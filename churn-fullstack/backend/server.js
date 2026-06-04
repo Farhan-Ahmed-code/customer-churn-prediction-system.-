@@ -107,8 +107,9 @@ app.post('/api/predict', async (req, res) => {
 
   try {
     // Forward to FastAPI dynamically across the domain
+    const mlServiceBase = (process.env.ML_SERVICE_URL || 'http://localhost:8080').replace(/\/+$/, '');
     const mlResponse = await axios.post(
-      `${process.env.ML_SERVICE_URL || 'http://localhost:8080'}/predict/${domain}`,
+      `${mlServiceBase}/predict/${domain}`,
       customerData,
       { timeout: 10000 }
     );
@@ -147,8 +148,9 @@ app.post('/api/explain', async (req, res) => {
   const domain = req.user?.domain || req.body.domain || 'telecom';
 
   try {
+    const mlServiceBase = (process.env.ML_SERVICE_URL || 'http://localhost:8080').replace(/\/+$/, '');
     const mlResponse = await axios.post(
-      `${process.env.ML_SERVICE_URL || 'http://localhost:8080'}/explain/${domain}`,
+      `${mlServiceBase}/explain/${domain}`,
       customerData,
       { timeout: 30000 }
     );
