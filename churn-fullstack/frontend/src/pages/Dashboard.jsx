@@ -355,8 +355,8 @@ export default function Dashboard() {
         } catch (err) {
             console.error('API Error:', err.response || err)
             setApiError(
-                err?.response?.data?.error ||
                 err?.response?.data?.detail ||
+                err?.response?.data?.error ||
                 err?.message ||
                 'Could not reach the prediction API. Make sure FastAPI and Node server are running.'
             )
