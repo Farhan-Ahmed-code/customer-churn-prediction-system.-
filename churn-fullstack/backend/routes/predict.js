@@ -22,19 +22,19 @@ const predict = async (req, res) => {
       headers: { 'Content-Type': 'application/json' },
     })
   } catch (err) {
+    console.error('Prediction proxy error:', err.response?.data || err.message);
+    const detailMessage = err.response?.data?.detail || err.message;
+
     if (err.code === 'ECONNREFUSED' || err.code === 'ENOTFOUND' || err.code === 'ETIMEDOUT') {
       return res.status(503).json({
         error: 'ML service is offline',
         detail: 'FastAPI server at ' + ML_URL + ' is not responding.',
       })
     }
-    if (err.response) {
-      return res.status(err.response.status).json({
-        error: 'ML service rejected the request',
-        detail: err.response.data,
-      })
-    }
-    return res.status(500).json({ error: 'Unexpected error calling ML service', detail: err.message })
+    return res.status(err.response?.status || 500).json({
+      error: 'ML service rejected the request',
+      detail: detailMessage,
+    })
   }
 
   const mlData = mlResponse.data
@@ -87,7 +87,12 @@ const deleteRecord = async (req, res) => {
 const getSchema = async (req, res) => {
   try {
     const domain = req.query.domain || 'telecom'
-    const schemaPath = path.join(__dirname, '../../ml-service/schemas', `${domain}_schema.json`)
+    const domainMapping = {
+      neobanking: 'fintech',
+      fitness: 'gym'
+    };
+    const schemaFile = domainMapping[domain] || domain;
+    const schemaPath = path.join(__dirname, '../../ml-service/schemas', `${schemaFile}_schema.json`)
     
     if (!fs.existsSync(schemaPath)) {
       return res.status(404).json({ error: `Schema for domain '${domain}' not found.` })
