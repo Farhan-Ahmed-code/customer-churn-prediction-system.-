@@ -10,7 +10,10 @@ const app = express();
 
 // ── Middleware ────────────────────────────────────────────────────────────────
 // This allows your React app to talk to the backend
-app.use(cors());
+app.use(cors({
+  origin: ['http://localhost:5173', 'http://localhost:3000'],
+  credentials: true
+}));
 app.use(express.json());
 
 // ── MongoDB Atlas Connection ──────────────────────────────────────────────────
@@ -39,10 +42,14 @@ app.use('/api/auth', authRoutes);
 const workflowRoutes = require('./routes/workflows');
 const ingestionRoutes = require('./routes/ingestion');
 const integrationsRoutes = require('./routes/integrations');
+const campaignsRoutes = require('./routes/campaigns');
+const statsRoutes = require('./routes/stats');
 
 app.use('/api/workflows', workflowRoutes);
 app.use('/api/ingestion', ingestionRoutes);
 app.use('/api/integrations', integrationsRoutes);
+app.use('/api/campaigns', campaignsRoutes);
+app.use('/api/stats', statsRoutes);
 
 // ── Mongoose Schema (For Predictions) ─────────────────────────────────────────
 const predictionSchema = new mongoose.Schema(
@@ -101,7 +108,7 @@ app.post('/api/predict', async (req, res) => {
 
   try {
     // Forward to FastAPI dynamically across the domain
-    const mlServiceBase = (process.env.ML_SERVICE_URL || 'http://localhost:8080').replace(/\/+$/, '');
+    const mlServiceBase = (process.env.ML_SERVICE_URL || 'http://localhost:8000').replace(/\/+$/, '');
     const targetUrl = `${mlServiceBase}/predict/${domain}`;
     
     console.log('Sending ML request to:', targetUrl);
@@ -123,6 +130,18 @@ app.post('/api/predict', async (req, res) => {
       probability: finalProbability,
       detail: mlData.detail,
     });
+
+    // Trigger campaign flow asynchronously
+    const { triggerCampaigns } = require('./services/campaignTrigger');
+    const customerId = customerData.id || customerData.customerID || customerData.customer_id || 'unknown';
+    const churnRisk = mlData.detail?.churn_probability || parseFloat(finalProbability) || 0;
+    triggerCampaigns({
+      customerId,
+      customerData,
+      churnRisk,
+      domain,
+      tenantId: req.tenantId
+    }).catch(err => console.error('Error triggering campaigns:', err));
 
     return res.status(200).json({ 
       ...mlData, 
@@ -149,7 +168,7 @@ app.post('/api/explain', async (req, res) => {
   const domain = req.user?.domain || req.body.domain || 'telecom';
 
   try {
-    const mlServiceBase = (process.env.ML_SERVICE_URL || 'http://localhost:8080').replace(/\/+$/, '');
+    const mlServiceBase = (process.env.ML_SERVICE_URL || 'http://localhost:8000').replace(/\/+$/, '');
     const mlResponse = await axios.post(
       `${mlServiceBase}/explain/${domain}`,
       customerData,
@@ -180,7 +199,7 @@ app.get('/', (req, res) => {
 // ── Start Server ──────────────────────────────────────────────────────────────
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
-  // Trigger nodemon reload for .env changes
+  // Trigger nodemon reload for .env changes - force update 1
   console.log(`
   ┌────────────────────────────────────────────┐
   │   ChurnSense BFF running → http://localhost:${PORT} │

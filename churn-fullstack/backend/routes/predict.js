@@ -3,7 +3,7 @@ const fs                 = require('fs')
 const path               = require('path')
 const PredictionHistory  = require('../models/PredictionHistory')
 
-const rawMlUrl = process.env.ML_SERVICE_URL || 'http://localhost:8080'
+const rawMlUrl = process.env.ML_SERVICE_URL || 'http://localhost:8000'
 const ML_URL = rawMlUrl.replace(/\/+$/, '')
 
 // ── POST /api/predict ─────────────────────────────────────────────────────
@@ -49,6 +49,18 @@ const predict = async (req, res) => {
   } catch (dbErr) {
     console.warn('⚠️  Failed to save prediction to DB:', dbErr.message)
   }
+
+  // Trigger campaign flow asynchronously
+  const { triggerCampaigns } = require('../services/campaignTrigger');
+  const customerId = customerData.id || customerData.customerID || customerData.customer_id || 'unknown';
+  const churnRisk = mlData.detail?.churn_probability || parseFloat(mlData.probability) || 0;
+  triggerCampaigns({
+    customerId,
+    customerData,
+    churnRisk,
+    domain,
+    tenantId: req.user?.id
+  }).catch(err => console.error('Error triggering campaigns:', err));
 
   return res.status(200).json(mlData)
 }

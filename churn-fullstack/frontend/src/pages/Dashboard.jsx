@@ -4,27 +4,35 @@ import Header from '../components/Header'
 import ResultCard from '../components/ResultCard'
 import PredictionForm from '../components/PredictionForm'
 import Upload from './Upload'
-import { Activity, TrendingUp, ShieldCheck, Database, Cloud } from 'lucide-react'
+import { Activity, TrendingUp, ShieldCheck, Database, Cloud, Percent, ShieldAlert } from 'lucide-react'
 import { AuthContext } from '../contexts/AuthContext'
 import { apiClient } from '../services/api'
+import { 
+    ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
+    BarChart, Bar, Cell 
+} from 'recharts'
 
 function AnalyticsStats() {
-    const [stats, setStats] = useState({ total: 0, highRisk: 0, safeRate: 0 })
+    const [overview, setOverview] = useState({ totalPredictions: 0, highRiskCount: 0, avgChurnProbability: 0, retainedCount: 0 })
+    const [trend, setTrend] = useState([])
+    const [byDomain, setByDomain] = useState([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState(null)
 
     useEffect(() => {
         const fetchStats = async () => {
             try {
-                const response = await apiClient.get('/history')
-                const history = response.data.history || []
-                const total = history.length
-                const highRisk = history.filter(h => h.prediction === 'Churn').length
-                const safeRate = total > 0 ? Math.round(((total - highRisk) / total) * 100) : 0
-
-                setStats({ total, highRisk, safeRate })
+                const [overviewRes, trendRes, domainRes] = await Promise.all([
+                    apiClient.get('/stats/overview'),
+                    apiClient.get('/stats/trend'),
+                    apiClient.get('/stats/by-domain')
+                ])
+                setOverview(overviewRes.data)
+                setTrend(trendRes.data)
+                setByDomain(domainRes.data)
             } catch (err) {
-                setError('Failed to load stats')
+                console.error(err)
+                setError('Failed to load real-time database statistics')
             } finally {
                 setLoading(false)
             }
@@ -35,45 +43,111 @@ function AnalyticsStats() {
     if (error) {
         return (
             <div className="mb-8 p-4 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-500 text-sm">
-                ⚠️ {error}. Please check the backend connection.
+                ⚠️ {error}. Please verify the backend connection.
             </div>
         )
     }
 
     if (loading) {
         return (
-            <div className="mb-8 grid grid-cols-1 md:grid-cols-3 gap-4 animate-pulse">
-                {[1, 2, 3].map((i) => (
-                    <div key={i} className="h-28 bg-white shadow-sm border border-slate-200 rounded-2xl"></div>
-                ))}
+            <div className="space-y-6 mb-8">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 animate-pulse">
+                    {[1, 2, 3, 4].map((i) => (
+                        <div key={i} className="h-28 bg-white shadow-sm border border-slate-100 rounded-2xl"></div>
+                    ))}
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-pulse">
+                    <div className="h-80 bg-white border border-slate-100 rounded-2xl"></div>
+                    <div className="h-80 bg-white border border-slate-100 rounded-2xl"></div>
+                </div>
             </div>
         )
     }
 
+    const safeRate = overview.totalPredictions > 0 
+        ? Math.round(((overview.retainedCount) / overview.totalPredictions) * 100) 
+        : 0;
+
     return (
-        <div className="mb-8 grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="bg-white border border-slate-100 rounded-2xl p-6 flex flex-col justify-between shadow-sm">
-                <div className="flex items-center justify-between mb-4">
-                    <span className="text-slate-500 text-sm font-medium">Total Scans</span>
-                    <Activity className="w-6 h-6 text-blue-500" />
+        <div className="space-y-6 mb-8">
+            {/* ── Metric Cards ── */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                <div className="bg-white border border-slate-100 rounded-2xl p-6 flex flex-col justify-between shadow-sm hover:border-slate-200 transition-all">
+                    <div className="flex items-center justify-between mb-4">
+                        <span className="text-slate-500 text-sm font-medium">Total Predictions</span>
+                        <Activity className="w-5 h-5 text-indigo-500" />
+                    </div>
+                    <div className="text-3xl font-extrabold text-slate-800 tracking-tight">{overview.totalPredictions}</div>
                 </div>
-                <div className="text-3xl font-bold text-slate-800">{stats.total}</div>
+                
+                <div className="bg-white border border-slate-100 rounded-2xl p-6 flex flex-col justify-between shadow-sm hover:border-slate-200 transition-all">
+                    <div className="flex items-center justify-between mb-4">
+                        <span className="text-slate-500 text-sm font-medium">High Risk</span>
+                        <ShieldAlert className="w-5 h-5 text-red-500" />
+                    </div>
+                    <div className="text-3xl font-extrabold text-slate-800 tracking-tight">{overview.highRiskCount}</div>
+                </div>
+
+                <div className="bg-white border border-slate-100 rounded-2xl p-6 flex flex-col justify-between shadow-sm hover:border-slate-200 transition-all">
+                    <div className="flex items-center justify-between mb-4">
+                        <span className="text-slate-500 text-sm font-medium">Avg Churn Risk</span>
+                        <Percent className="w-5 h-5 text-amber-500" />
+                    </div>
+                    <div className="text-3xl font-extrabold text-slate-800 tracking-tight">{overview.avgChurnProbability}%</div>
+                </div>
+                
+                <div className="bg-white border border-slate-100 rounded-2xl p-6 flex flex-col justify-between shadow-sm hover:border-slate-200 transition-all">
+                    <div className="flex items-center justify-between mb-4">
+                        <span className="text-slate-500 text-sm font-medium">Safe Rate</span>
+                        <ShieldCheck className="w-5 h-5 text-emerald-500" />
+                    </div>
+                    <div className="text-3xl font-extrabold text-slate-800 tracking-tight">{safeRate}%</div>
+                </div>
             </div>
-            
-            <div className="bg-white border border-slate-100 rounded-2xl p-6 flex flex-col justify-between shadow-sm">
-                <div className="flex items-center justify-between mb-4">
-                    <span className="text-slate-500 text-sm font-medium">High Risk</span>
-                    <TrendingUp className="w-6 h-6 text-red-500" />
+
+            {/* ── Visual Analytics (Recharts) ── */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* 30-Day Trend */}
+                <div className="bg-white border border-slate-100 rounded-2xl p-6 shadow-sm">
+                    <h3 className="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
+                        <TrendingUp className="w-5 h-5 text-indigo-500" />
+                        Prediction Volume Trend (30 Days)
+                    </h3>
+                    <div className="w-full h-64">
+                        <ResponsiveContainer width="100%" height="100%">
+                            <LineChart data={trend} margin={{ top: 5, right: 10, left: -25, bottom: 5 }}>
+                                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
+                                <XAxis dataKey="date" stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(val) => val.substring(5)} />
+                                <YAxis stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} />
+                                <Tooltip contentStyle={{ backgroundColor: '#ffffff', borderRadius: '12px', border: '1px solid #e2e8f0', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.05)' }} labelStyle={{ fontWeight: 'bold', color: '#1e293b' }} />
+                                <Legend verticalAlign="top" height={36} iconType="circle" />
+                                <Line type="monotone" name="Predictions" dataKey="predictions" stroke="#6366f1" strokeWidth={2.5} dot={false} activeDot={{ r: 6 }} />
+                                <Line type="monotone" name="High Risk" dataKey="highRisk" stroke="#ef4444" strokeWidth={2} dot={false} />
+                            </LineChart>
+                        </ResponsiveContainer>
+                    </div>
                 </div>
-                <div className="text-3xl font-bold text-slate-800">{stats.highRisk}</div>
-            </div>
-            
-            <div className="bg-white border border-slate-100 rounded-2xl p-6 flex flex-col justify-between shadow-sm">
-                <div className="flex items-center justify-between mb-4">
-                    <span className="text-slate-500 text-sm font-medium">Safe Rate</span>
-                    <ShieldCheck className="w-6 h-6 text-emerald-500" />
+
+                {/* Domain Breakdown */}
+                <div className="bg-white border border-slate-100 rounded-2xl p-6 shadow-sm">
+                    <h3 className="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
+                        <Database className="w-5 h-5 text-indigo-500" />
+                        Industry Domain Risk Profile
+                    </h3>
+                    <div className="w-full h-64">
+                        <ResponsiveContainer width="100%" height="100%">
+                            <BarChart data={byDomain} margin={{ top: 5, right: 10, left: -25, bottom: 5 }}>
+                                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
+                                <XAxis dataKey="domain" stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(val) => val.charAt(0).toUpperCase() + val.slice(1)} />
+                                <YAxis stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} />
+                                <Tooltip contentStyle={{ backgroundColor: '#ffffff', borderRadius: '12px', border: '1px solid #e2e8f0', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.05)' }} labelStyle={{ fontWeight: 'bold', color: '#1e293b' }} />
+                                <Legend verticalAlign="top" height={36} iconType="circle" />
+                                <Bar name="Scan Volume" dataKey="count" fill="#818cf8" radius={[4, 4, 0, 0]} />
+                                <Bar name="Avg Risk %" dataKey="avgRisk" fill="#f59e0b" radius={[4, 4, 0, 0]} />
+                            </BarChart>
+                        </ResponsiveContainer>
+                    </div>
                 </div>
-                <div className="text-3xl font-bold text-slate-800">{stats.safeRate}%</div>
             </div>
         </div>
     )

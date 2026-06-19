@@ -124,6 +124,13 @@ def root():
         "message": "ChurnSense AI Engine is ready for inference 🚀"
     }
 
+@app.get("/health", tags=["Health"])
+def health():
+    return {
+        "status": "ok",
+        "models_loaded": list(LOADED_MODELS.keys())
+    }
+
 @app.post("/predict/{domain}", tags=["Prediction"])
 def predict(domain: str, payload: dict):
     model = LOADED_MODELS.get(domain)
@@ -213,7 +220,7 @@ def explain(domain: str, payload: dict):
         # XGBoost output handling
         sv = shap_values[1][0] if isinstance(shap_values, list) else shap_values[0]
 
-        impact_df = pd.DataFrame({"feature": schema, "impact": list(sv)})
+        impact_df = pd.DataFrame({"feature": list(input_df.columns), "impact": list(sv)})
         impact_df["abs_impact"] = impact_df["impact"].abs()
         top_drivers = impact_df.sort_values(by="abs_impact", ascending=False).head(5)
         
